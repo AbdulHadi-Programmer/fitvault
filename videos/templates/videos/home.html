@@ -1,0 +1,232 @@
+{% extends "videos/base.html" %}
+{% block title %}FitVault — Library{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section style="padding: 52px 0 44px; position: relative; overflow: hidden;">
+  <!-- background glow blobs — pure CSS, no fonts, no external deps -->
+  <div style="position:absolute; top:-100px; left:-80px; width:360px; height:360px; border-radius:50%;
+              background:radial-gradient(circle, rgba(79,156,255,0.13) 0%, transparent 70%);
+              pointer-events:none; animation: blobPulse 6s ease-in-out infinite;"></div>
+  <div style="position:absolute; top:0; right:-60px; width:260px; height:260px; border-radius:50%;
+              background:radial-gradient(circle, rgba(167,139,250,0.09) 0%, transparent 70%);
+              pointer-events:none; animation: blobPulse 8s ease-in-out infinite reverse;"></div>
+
+  <div style="position:relative;">
+    <!-- eyebrow -->
+    <div style="display:inline-flex; align-items:center; gap:7px; background:var(--accent-soft);
+                border:1px solid rgba(79,156,255,0.2); border-radius:20px; padding:5px 13px; margin-bottom:20px;">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5">
+        <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/>
+      </svg>
+      <span style="font-size:12px; font-weight:600; color:var(--accent); letter-spacing:0.04em;">Your Fitness Library</span>
+    </div>
+
+    <!-- main headline -->
+    <h1 style="font-size:42px; font-weight:800; letter-spacing:-0.035em; line-height:1.1; margin-bottom:16px; max-width:600px;">
+      Stop scrolling.<br>
+      <span style="background:linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;">
+        Start training.
+      </span>
+    </h1>
+    <p style="color:var(--text-dim); font-size:15px; line-height:1.65; max-width:480px; margin-bottom:32px;">
+      Every fitness reel you save lives here — sorted by category, one tap away when you need it.
+    </p>
+
+    <!-- stat cards -->
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border);
+                  border-radius:12px; padding:14px 20px; min-width:160px;">
+        <div style="width:38px; height:38px; border-radius:9px; background:var(--accent-soft); display:grid; place-items:center; flex-shrink:0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-size:22px; font-weight:800; line-height:1; letter-spacing:-0.03em;">{{ total_videos }}</div>
+          <div style="font-size:11.5px; color:var(--text-dim); margin-top:2px;">Videos saved</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border);
+                  border-radius:12px; padding:14px 20px; min-width:160px;">
+        <div style="width:38px; height:38px; border-radius:9px; background:var(--accent-2-soft); display:grid; place-items:center; flex-shrink:0;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-2)" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <div style="font-size:22px; font-weight:800; line-height:1; letter-spacing:-0.03em;">{{ categories|length }}</div>
+          <div style="font-size:11.5px; color:var(--text-dim); margin-top:2px;">Categories</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIVIDER + FILTERS -->
+<div style="border-top:1px solid var(--border); padding-top:24px; margin-bottom:26px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+  <span style="font-size:12px; color:var(--text-dim); margin-right:4px; letter-spacing:0.03em; text-transform:uppercase;">Filter</span>
+  <a href="{% url 'home' %}" class="chip"
+     style="padding:6px 14px; border-radius:20px; font-size:12.5px; font-weight:600; border:1px solid;
+            border-color:{% if not active_category %}var(--accent){% else %}var(--border){% endif %};
+            background:{% if not active_category %}var(--accent-soft){% else %}transparent{% endif %};
+            color:{% if not active_category %}var(--accent){% else %}var(--text-dim){% endif %};">
+    All
+  </a>
+  {% for cat in categories %}
+  <a href="{% url 'home' %}?category={{ cat.id }}" class="chip"
+     style="padding:6px 14px; border-radius:20px; font-size:12.5px; font-weight:600; border:1px solid;
+            border-color:{% if active_category == cat.id %}var(--accent){% else %}var(--border){% endif %};
+            background:{% if active_category == cat.id %}var(--accent-soft){% else %}transparent{% endif %};
+            color:{% if active_category == cat.id %}var(--accent){% else %}var(--text-dim){% endif %};">
+    {{ cat.name }}
+  </a>
+  {% endfor %}
+</div>
+
+<!-- VIDEO GRID -->
+{% if videos %}
+<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:16px;">
+  {% for video in videos %}
+  <div class="vcard" style="background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+              overflow:hidden; display:flex; flex-direction:column; position:relative;">
+
+    <!-- top accent bar -->
+    <div style="height:3px; background:linear-gradient(90deg, var(--accent), var(--accent-2)); flex-shrink:0;"></div>
+
+    <div style="padding:18px; flex:1; display:flex; flex-direction:column;">
+      <!-- meta row -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <span style="font-size:11px; padding:3px 9px; border-radius:12px; font-weight:600;
+                     background:var(--accent-soft); color:var(--accent);">
+          {{ video.category.name|default:"Uncategorized" }}
+        </span>
+        <span style="font-size:11px; color:var(--text-dim);">{{ video.created_at|date:"d M Y" }}</span>
+      </div>
+
+      <!-- title -->
+      <p style="font-size:15px; font-weight:600; color:var(--text); line-height:1.45; margin-bottom:8px; flex:1;">
+        {{ video.title|default:"Untitled save" }}
+      </p>
+
+      <!-- url / file label -->
+      <p style="font-size:12px; color:var(--text-dim); display:flex; align-items:center; gap:5px; margin-bottom:16px; word-break:break-all;">
+        {% if video.video_file %}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>Uploaded file
+        {% else %}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>{{ video.url|truncatechars:36 }}
+        {% endif %}
+      </p>
+
+      <!-- action row -->
+      <div style="display:flex; gap:8px; border-top:1px solid var(--border); padding-top:14px;">
+        <a href="{{ video.source_url }}" target="_blank" rel="noopener"
+           style="flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
+                  background:var(--accent-soft); color:var(--accent); border-radius:7px; padding:8px 10px;
+                  font-size:12.5px; font-weight:600;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Watch
+        </a>
+        <a href="{% url 'edit_video' video.pk %}" class="icon-btn" title="Edit"
+           style="width:36px; display:grid; place-items:center; border-radius:7px; border:1px solid var(--border); color:var(--text-dim);">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/>
+          </svg>
+        </a>
+        <button type="button" title="Delete"
+           onclick="openDeleteModal('{{ video.pk }}', '{{ video.title|default:"Untitled save"|escapejs }}')"
+           class="icon-btn"
+           style="width:36px; display:grid; place-items:center; border-radius:7px;
+                  border:1px solid var(--border); background:transparent; color:var(--danger); cursor:pointer;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div style="border:1px dashed var(--border); border-radius:var(--radius); padding:80px 20px; text-align:center; color:var(--text-dim);">
+  <div style="width:56px; height:56px; background:var(--accent-soft); border-radius:50%; display:grid;
+              place-items:center; margin:0 auto 16px; animation:floatAnim 3s ease-in-out infinite;">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+      <polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+    </svg>
+  </div>
+  <p style="font-size:16px; font-weight:600; color:var(--text); margin-bottom:6px;">No videos saved yet</p>
+  <p style="font-size:14px; margin-bottom:20px;">Start building your library</p>
+  <a href="{% url 'add_video' %}" class="btn">+ Add your first video</a>
+</div>
+{% endif %}
+
+<!-- DELETE MODAL -->
+<div id="del-overlay"
+     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65);
+            backdrop-filter:blur(4px); z-index:100; align-items:center; justify-content:center;">
+  <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px;
+              padding:30px 28px; max-width:380px; width:92%; text-align:center;
+              animation:modalPop .2s ease;">
+    <div style="width:48px; height:48px; border-radius:50%; background:rgba(255,107,107,0.12);
+                display:grid; place-items:center; margin:0 auto 18px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2">
+        <polyline points="3 6 5 6 21 6"/>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+      </svg>
+    </div>
+    <p style="font-size:17px; font-weight:700; margin-bottom:8px;">Delete this video?</p>
+    <p id="del-title" style="font-size:13.5px; color:var(--text-dim); margin-bottom:24px;"></p>
+    <form id="del-form" method="post" style="display:flex; gap:10px; justify-content:center;">
+      {% csrf_token %}
+      <button type="button" onclick="closeModal()" class="btn btn-ghost" style="padding:10px 22px; font-size:13.5px;">
+        Cancel
+      </button>
+      <button type="submit" class="btn btn-danger" style="padding:10px 22px; font-size:13.5px;">
+        Delete
+      </button>
+    </form>
+  </div>
+</div>
+
+<style>
+  .vcard { transition: border-color .18s, transform .18s, box-shadow .18s; }
+  .vcard:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 10px 28px rgba(79,156,255,0.11); }
+  .icon-btn { transition: border-color .15s, color .15s; }
+  .icon-btn:hover { border-color: currentColor; }
+  .chip { transition: border-color .15s, background .15s, color .15s; }
+  .chip:hover { border-color: var(--accent) !important; color: var(--accent) !important; }
+
+  @keyframes blobPulse { 0%,100%{opacity:.6;transform:scale(1);} 50%{opacity:1;transform:scale(1.04);} }
+  @keyframes floatAnim { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-7px);} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+  @keyframes modalPop { from{opacity:0;transform:scale(0.95) translateY(6px);} to{opacity:1;transform:scale(1) translateY(0);} }
+
+  .vcard { animation: fadeUp .4s ease both; }
+  {% for video in videos %}.vcard:nth-child({{ forloop.counter }}){animation-delay:{{ forloop.counter0 }}00ms;animation-delay:calc({{ forloop.counter0 }} * 0.05s);}{% endfor %}
+</style>
+
+<script>
+  function openDeleteModal(id, title) {
+    document.getElementById('del-title').textContent = '"' + title + '" will be permanently removed.';
+    document.getElementById('del-form').action = '/delete/' + id + '/';
+    const overlay = document.getElementById('del-overlay');
+    overlay.style.display = 'flex';
+  }
+  function closeModal() {
+    document.getElementById('del-overlay').style.display = 'none';
+  }
+  document.getElementById('del-overlay').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+</script>
+
+{% endblock %}
